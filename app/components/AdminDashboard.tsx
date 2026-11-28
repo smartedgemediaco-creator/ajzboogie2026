@@ -71,7 +71,7 @@ export default function AdminDashboardClient({
 }: AdminDashboardClientProps) {
   const router = useRouter();
 
-  const [rsvpList, setRsvpList] = useState(rsvps);
+  const rsvpList = rsvps;
   const [dateInput, setDateInput] = useState(eventDate);
   const [venueInput, setVenueInput] = useState(eventVenue);
   const [inviteName, setInviteName] = useState("");
@@ -184,8 +184,7 @@ export default function AdminDashboardClient({
       const data = await res.json();
 
       if (res.ok) {
-        setRsvpList((current) => [data.rsvp as RSVP, ...current]);
-        notify(`${inviteName.trim()} added to the guest list.`);
+        notify(`${inviteName.trim()} added. Copy the invite link to share it — SMS is optional.`);
         setInviteName("");
         setInvitePhone("");
         router.refresh();
@@ -208,7 +207,6 @@ export default function AdminDashboardClient({
       const res = await fetch(`/api/admin/rsvp/${revokeId}`, { method: "DELETE" });
 
       if (res.ok) {
-        setRsvpList((current) => current.filter((rsvp) => rsvp.id !== revokeId));
         notify(guest ? `${guest.name} removed from the guest list.` : "Invite revoked.");
         router.refresh();
       } else {
@@ -226,10 +224,8 @@ export default function AdminDashboardClient({
       const res = await fetch(`/api/admin/rsvp/${guest.id}/sms`, { method: "PATCH" });
 
       if (res.ok) {
-        setRsvpList((current) =>
-          current.map((rsvp) => (rsvp.id === guest.id ? { ...rsvp, smsSent: true } : rsvp))
-        );
         notify(`SMS invite sent to ${guest.name}.`);
+        router.refresh();
       } else {
         const data = await res.json().catch(() => null);
         notify(data?.error || "Failed to send SMS.", "error");
@@ -350,7 +346,7 @@ export default function AdminDashboardClient({
     {
       label: "SMS sent",
       value: delivered,
-      hint: `${rsvpList.length - delivered} still to send`,
+      hint: "Optional — links can be shared anytime",
       icon: MessageCircle,
       accent: "text-emerald-300",
       glow: "bg-emerald-400/10 text-emerald-300",
@@ -540,7 +536,7 @@ export default function AdminDashboardClient({
                       <th className="px-4 py-4 font-medium">Invite code</th>
                       <th className="px-4 py-4 font-medium">RSVP date</th>
                       <th className="px-4 py-4 font-medium">Status</th>
-                      <th className="px-4 py-4 font-medium">Invite</th>
+                      <th className="px-4 py-4 font-medium">SMS (optional)</th>
                       <th className="px-6 py-4 text-right font-medium">Actions</th>
                     </tr>
                   </thead>
@@ -687,7 +683,7 @@ export default function AdminDashboardClient({
                     </div>
 
                     <div className="mt-3 flex items-center justify-between px-1">
-                      <span className="text-[9px] uppercase tracking-[0.2em] text-white/30">SMS invite</span>
+                      <span className="text-[9px] uppercase tracking-[0.2em] text-white/30">SMS invite (optional)</span>
                       {guest.smsSent ? (
                         <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-300/80">
                           <CheckCircle2 className="h-3.5 w-3.5" /> Sent
@@ -762,7 +758,7 @@ export default function AdminDashboardClient({
                 </div>
                 <div>
                   <h2 className="font-serif text-lg font-light">Quick invite</h2>
-                  <p className="text-[11px] text-white/40">Add a guest to the list</p>
+                  <p className="text-[11px] text-white/40">Add a guest and share their invite link</p>
                 </div>
               </div>
 
@@ -797,6 +793,9 @@ export default function AdminDashboardClient({
                   <UserPlus className="h-3.5 w-3.5" />
                   {inviting ? "Adding…" : "Add guest"}
                 </button>
+                <p className="text-[11px] leading-relaxed text-white/30">
+                  SMS is optional — use <span className="text-white/50">Copy link</span> on any guest to send the invitation yourself.
+                </p>
               </form>
             </section>
 

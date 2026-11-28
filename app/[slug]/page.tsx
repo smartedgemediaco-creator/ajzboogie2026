@@ -4,6 +4,7 @@ import { getEvent, getRSVPCount, ensureEventExists, EVENT_SLUG } from "@/lib/eve
 import InviteExperience from "@/app/components/InviteExperience/InviteExperience";
 
 export const dynamicParams = true;
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return [{ slug: EVENT_SLUG }];

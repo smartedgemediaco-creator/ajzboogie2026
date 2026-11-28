@@ -1,6 +1,6 @@
-import { neon } from "@neondatabase/serverless";
+import { getRSVPCount } from "@/lib/events";
 
-const sql = neon(process.env.DATABASE_URL!);
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const encoder = new TextEncoder();
@@ -20,20 +20,13 @@ export async function GET() {
 
       const poll = async () => {
         if (closed) return;
-        try {
-          const rows = await sql`
-            SELECT COUNT(*)::text as count FROM rsvps WHERE event_slug = 'ajzboogie-2026'
-          `;
-          const count = (rows[0] as { count: string })?.count ?? "0";
-          safeEnqueue(`data: ${count}\n\n`);
-        } catch {
-          safeEnqueue(`data: 0\n\n`);
-        }
+        const count = await getRSVPCount();
+        safeEnqueue(`data: ${count}\n\n`);
       };
 
-      poll();
+      void poll();
 
-      const timer = setInterval(poll, 5000);
+      const timer = setInterval(() => void poll(), 5000);
 
       return () => {
         closed = true;
@@ -45,7 +38,7 @@ export async function GET() {
   return new Response(stream, {
     headers: {
       "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
+      "Cache-Control": "no-cache, no-transform",
       "Connection": "keep-alive",
     },
   });

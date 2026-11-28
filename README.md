@@ -7,7 +7,8 @@ A Next.js 15 e-invitation experience for AJB Oogie, built with Neon Postgres, Ta
 - **Cinematic intro** — Single-tap entry with Web Audio API sounds (click, orchestral swell, outro), mute toggle, skip option, and reduced-motion support
 - **Scene flow** — Intro gate → "you are invited" reveal → fullscreen video (hero.mp4 from bin) → scroll-unlocked RSVP details
 - **RSVP form** — Name + phone submission with HTML email notification via Nodemailer (Zoho Mail SMTP)
-- **Realtime RSVP count** — Server-Sent Events polling updates the guest count live without page reload
+- **Realtime confirmed count** — Server-Sent Events keep the "guests confirmed" count live on the invite page
+- **Optional SMS invites** — Copy and share an invite link for any guest; SMS is a manual, optional extra via EbulkSMS
 - **Admin dashboard** — Password-protected admin area to view all RSVPs with timestamps
 - **OG image generation** — Dynamic social sharing cards via Next.js Image Response
 - **Database** — Neon Postgres with events and rsvps tables, realtime-ready schema
@@ -90,9 +91,9 @@ Required variables:
 | `SMTP_PASS` | SMTP password / app-specific password |
 | `SMTP_SECURE` | `true` for SSL on 465, `false` for STARTTLS on 587 |
 | `ADMIN_PASSWORD` | Password for admin dashboard access |
-| `EBULKSMS_USERNAME` | EbulkSMS login email |
-| `EBULKSMS_API_KEY` | EbulkSMS API key |
-| `EBULKSMS_SENDER_ID` | Sender name for SMS invitations, e.g. `AJZ2026` (max 11 alphanumeric characters) |
+| `EBULKSMS_USERNAME` | Optional — EbulkSMS login email, only needed for the Send SMS action |
+| `EBULKSMS_API_KEY` | Optional — EbulkSMS API key |
+| `EBULKSMS_SENDER_ID` | Optional — Sender name for SMS invitations, e.g. `AJZ2026` (max 11 alphanumeric characters) |
 
 ### 3. Set up the database
 

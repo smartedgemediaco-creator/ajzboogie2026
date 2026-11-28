@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createRSVP, acceptRSVP, getEvent, EVENT_SLUG, type RSVP } from "@/lib/events";
+import { createRSVP, acceptRSVP, getEvent, getRSVPCount, EVENT_SLUG, type RSVP } from "@/lib/events";
 
 export async function POST(request: Request) {
   let body: { slug?: string; name?: string; phone?: string; invite?: boolean };
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
   if (invite) {
     // Guest clicked the invitation link — mark existing pending record as accepted
-    rsvp = await acceptRSVP(phone);
+    rsvp = await acceptRSVP(phone, name);
     if (!rsvp) {
       return NextResponse.json(
         { error: "No pending invitation found for this phone number." },
@@ -52,6 +52,8 @@ export async function POST(request: Request) {
     isDuplicate = result.isDuplicate;
   }
 
+  const count = await getRSVPCount();
+
   if (isDuplicate) {
     return NextResponse.json(
       {
@@ -59,6 +61,7 @@ export async function POST(request: Request) {
         error: "You have already RSVP'd for this event.",
         code: rsvp?.inviteCode ?? null,
         name: rsvp?.name ?? name,
+        count,
       },
       { status: 409 }
     );
@@ -69,5 +72,6 @@ export async function POST(request: Request) {
     code: rsvp?.inviteCode ?? null,
     name: rsvp?.name ?? name,
     phone: rsvp?.phone ?? phone,
+    count,
   });
 }

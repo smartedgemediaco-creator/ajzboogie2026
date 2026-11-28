@@ -109,45 +109,32 @@ export async function createRSVP(input: RSVPInput, accepted: boolean = false): P
     return { rsvp: existing, isDuplicate: true };
   }
 
-  try {
-    const rows = await sql`
-      INSERT INTO rsvps (event_slug, name, phone, accepted, whatsapp_sent, invite_code)
-      VALUES (${input.eventSlug}, ${input.name}, ${input.phone}, ${accepted}, false, ${accepted ? generateInviteCode() : null})
-      RETURNING *
-    `;
-    return { rsvp: {
-      id: rows[0].id,
-      eventSlug: rows[0].event_slug,
-      name: rows[0].name,
-      phone: rows[0].phone,
-      createdAt: new Date(rows[0].created_at),
-      accepted: rows[0].accepted,
-      smsSent: rows[0].whatsapp_sent,
-      inviteCode: rows[0].invite_code,
-    }, isDuplicate: false };
-  } catch {
-    return {
-      rsvp: {
-        id: "",
-        eventSlug: input.eventSlug,
-        name: input.name,
-        phone: input.phone,
-        createdAt: new Date(),
-        accepted: false,
-        smsSent: false,
-        inviteCode: null,
-      },
-      isDuplicate: false,
-    };
-  }
+  const rows = await sql`
+    INSERT INTO rsvps (event_slug, name, phone, accepted, whatsapp_sent, invite_code)
+    VALUES (${input.eventSlug}, ${input.name}, ${input.phone}, ${accepted}, false, ${accepted ? generateInviteCode() : null})
+    RETURNING *
+  `;
+  return { rsvp: {
+    id: rows[0].id,
+    eventSlug: rows[0].event_slug,
+    name: rows[0].name,
+    phone: rows[0].phone,
+    createdAt: new Date(rows[0].created_at),
+    accepted: rows[0].accepted,
+    smsSent: rows[0].whatsapp_sent,
+    inviteCode: rows[0].invite_code,
+  }, isDuplicate: false };
 }
 
-export async function acceptRSVP(phone: string): Promise<RSVP | null> {
+export async function acceptRSVP(phone: string, name?: string): Promise<RSVP | null> {
+  const cleanName = typeof name === "string" ? name.trim() : "";
   try {
     const rows = await sql`
       UPDATE rsvps
-      SET accepted = true, invite_code = COALESCE(invite_code, ${generateInviteCode()})
-      WHERE phone = ${phone}
+      SET accepted = true,
+          invite_code = COALESCE(invite_code, ${generateInviteCode()}),
+          name = CASE WHEN ${cleanName} = '' THEN name ELSE ${cleanName} END
+      WHERE event_slug = ${EVENT_SLUG} AND phone = ${phone}
       RETURNING *
     `;
     if (!rows[0]) return null;
@@ -233,7 +220,7 @@ export async function getRSVPByCode(code: string): Promise<RSVP | null> {
 
 export async function markSMSAsSent(phone: string): Promise<void> {
   try {
-    await sql`UPDATE rsvps SET whatsapp_sent = true WHERE phone = ${phone}`;
+    await sql`UPDATE rsvps SET whatsapp_sent = true WHERE event_slug = ${EVENT_SLUG} AND phone = ${phone}`;
   } catch {
     // silently fail
   }

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import type { EventConfig } from "@/lib/events";
 import SceneThree from "@/app/components/SceneThree/SceneThree";
 

@@ -60,6 +60,18 @@ export default function SceneThree({ data, initialCount }: { data: EventConfig; 
     }
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof EventSource === "undefined") return;
+    const source = new EventSource("/api/rsvp/stream");
+    source.onmessage = (event) => {
+      const nextCount = Number(event.data);
+      if (Number.isFinite(nextCount) && nextCount >= 0) {
+        setRsvpCount(nextCount);
+      }
+    };
+    return () => source.close();
+  }, []);
+
   const handleCopyCode = async () => {
     if (!inviteCode) return;
     try {
@@ -94,6 +106,7 @@ export default function SceneThree({ data, initialCount }: { data: EventConfig; 
         const errData = await res.json().catch(() => null);
         if (res.status === 409) {
           if (errData?.code) setInviteCode(errData.code);
+          if (typeof errData?.count === "number") setRsvpCount(errData.count);
           setAlreadySubmitted(true);
           setSending(false);
           return;
@@ -103,6 +116,7 @@ export default function SceneThree({ data, initialCount }: { data: EventConfig; 
 
       const responseData = await res.json();
       if (responseData?.code) setInviteCode(responseData.code);
+      if (typeof responseData?.count === "number") setRsvpCount(responseData.count);
       setSubmitted(true);
     } catch (err) {
       setError(
@@ -136,6 +150,7 @@ export default function SceneThree({ data, initialCount }: { data: EventConfig; 
         const errData = await res.json().catch(() => null);
         if (res.status === 409) {
           if (errData?.code) setInviteCode(errData.code);
+          if (typeof errData?.count === "number") setRsvpCount(errData.count);
           setAlreadySubmitted(true);
           setSending(false);
           return;
@@ -145,6 +160,7 @@ export default function SceneThree({ data, initialCount }: { data: EventConfig; 
 
       const responseData = await res.json();
       if (responseData?.code) setInviteCode(responseData.code);
+      if (typeof responseData?.count === "number") setRsvpCount(responseData.count);
       setSubmitted(true);
     } catch (err) {
       setError(
